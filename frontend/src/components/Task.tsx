@@ -1,71 +1,106 @@
-import { SetStateAction, useState } from "react";
-import { useDispatch } from "react-redux";
-import { Todo } from "../types/todo";
-import { remove, update } from "../utils/todoListAPI";
+import React, { useEffect, useState } from 'react';
+import { useAppDispatch } from '../app/hooks';
+import { Todo } from '../types/todo';
+import { remove, update } from '../utils/todoListAPI';
 import styles from '../styles/TodoList.module.css';
-import TitleInput from "./TitleInput";
-import DescriptionInput from "./DescriptionInput";
+import TitleInput from './TitleInput';
+import DescriptionInput from './DescriptionInput';
 
 type Props = {
-    todo: Todo;
-}
+  todo: Todo;
+};
 
-export function Task({todo}: Props) {
-    const [title, setTitle] = useState(todo.title);
-    const [description, setDescription] = useState(todo.description);
-    const [completed, setCompleted] = useState(todo.completed);
-    const [error, setError] = useState(todo.error);
-    const dispatch = useDispatch();
-    const updateTodo = () => dispatch(update({
-    id: todo.id, title, description, completed
-}));
+export function Task({ todo }: Props) {
+  const [title, setTitle] = useState(todo.title || '');
+  const [description, setDescription] = useState(todo.description || '');
+  const [completed, setCompleted] = useState(Boolean(todo.completed));
+  const [error, setError] = useState(todo.error || '');
+  const dispatch = useAppDispatch();
 
-    const ChangeHandlerTitle = (e: React.ChangeEvent<HTMLInputElement>) => {
-      setError('');
-      setTitle(e.target.value);
-    };
+  useEffect(() => {
+    setTitle(todo.title || '');
+    setDescription(todo.description || '');
+    setCompleted(Boolean(todo.completed));
+  }, [todo.title, todo.description, todo.completed]);
 
-    const ChangeHandlerDesc = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-      setError('');
-      setDescription(e.target.value);
-    };  
+  const ChangeHandlerTitle = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setError('');
+    setTitle(e.target.value);
+  };
 
-    const ResetFields = () => {
-      setTitle('');
-      setDescription('');
-      setCompleted(false);
-    };  
+  const ChangeHandlerDesc = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setError('');
+    setDescription(e.target.value);
+  };
 
-    const SubmitHandler = () => {
-        updateTodo();
-    };  
+  const SubmitHandler = () => {
+    if (
+      title.length < 4 ||
+      title.length > 50 ||
+      description.length < 4 ||
+      description.length > 255
+    ) {
+      setError('Title (4-50) and description (4-255) chars required');
+      return;
+    }
+    dispatch(
+      update({
+        id: todo.id,
+        title,
+        description,
+        completed,
+      })
+    );
+  };
 
-    return (
-        <div className={styles.task}>
-            <div className={styles.row}>
-                <div className={styles.column}>
-                    <div className={styles.row}>
-                        <TitleInput
-                            value={title}
-                            onChange={ChangeHandlerTitle}
-                            error={error}
-                        />
-                    </div>
-                    <div className={styles.row}>
-                        <h3 className={styles.h3}>Completed</h3>
-                        <input type="checkbox" checked={completed} onChange={(e) => setCompleted(e.target.checked)}></input>
-                        <button className={styles.button} onClick={SubmitHandler}>✔</button>
-                        <button className={styles.button} onClick={() => dispatch(remove(todo))}>✖</button>
-                    </div>
-                </div>
-                <div className={styles.row}>
-                    <DescriptionInput
-                        value={description}
-                        onChange={ChangeHandlerDesc}
-                    />
-                </div>
+  return (
+    <div className={styles.task}>
+      <div className={styles.taskGrid}>
+        <div className={styles.column}>
+          <div className={styles.fieldRow}>
+            <TitleInput
+              value={title}
+              onChange={ChangeHandlerTitle}
+              error={error}
+            />
+          </div>
+          <div className={styles.actionsRow}>
+            <label className={styles.checkboxLabel}>
+              <span className={styles.h3}>Completed</span>
+              <input
+                type="checkbox"
+                checked={completed}
+                onChange={(e) => setCompleted(e.target.checked)}
+              />
+            </label>
+            <div className={styles.buttonGroup}>
+              <button
+                type="button"
+                className={styles.button}
+                onClick={SubmitHandler}
+                aria-label="Save task"
+              >
+                ✔
+              </button>
+              <button
+                type="button"
+                className={styles.button}
+                onClick={() => dispatch(remove(todo))}
+                aria-label="Delete task"
+              >
+                ✖
+              </button>
             </div>
-            <div className={styles.hr}></div>
+          </div>
         </div>
-    )
+        <div className={styles.fieldRow}>
+          <DescriptionInput
+            value={description}
+            onChange={ChangeHandlerDesc}
+          />
+        </div>
+      </div>
+      <div className={styles.hr} />
+    </div>
+  );
 }

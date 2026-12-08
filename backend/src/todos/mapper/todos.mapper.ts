@@ -1,16 +1,27 @@
 import { Injectable } from '@nestjs/common';
+import { CreateTodoDto } from '../dto/create-todo.dto';
 import { TodoDto } from '../dto/todo.dto';
 import { Todo } from '../entities/todo.entity';
 
 @Injectable()
 export class TodoMapper {
+  createDtoToEntity(todoDTO: CreateTodoDto): Todo {
+    return new Todo({
+      title: todoDTO.title,
+      description: todoDTO.description,
+      completed: todoDTO.completed ?? false,
+      isSeed: false,
+    });
+  }
 
-    dtoToEntity(todoDTO: TodoDto): Todo {
-        return new Todo(todoDTO.id, todoDTO.title, todoDTO.description, todoDTO.completed);
-    }
-
-    entityToDto(todoEntity: Todo): TodoDto {
-        return new TodoDto(todoEntity.id, todoEntity.title, todoEntity.description, todoEntity.completed, todoEntity.createdAt, todoEntity.updatedAt);
-    }
-
+  entityToDto(todoEntity: Todo): TodoDto {
+    return new TodoDto(
+      todoEntity.id,
+      todoEntity.title,
+      todoEntity.description,
+      todoEntity.completed,
+      todoEntity.createdAt,
+      todoEntity.updatedAt,
+    );
+  }
 }

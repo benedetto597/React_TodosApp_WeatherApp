@@ -1,46 +1,37 @@
-import { ApiProperty } from "@nestjs/swagger";
-import { MinLength, IsBoolean, IsString, IsDate, IsOptional } from "class-validator";
+import { ApiProperty } from '@nestjs/swagger';
 
 export class TodoDto {
-    @ApiProperty()
-    @IsOptional()
-    @IsString()
-    readonly id?: string;
+  @ApiProperty({ format: 'uuid' })
+  readonly id: string;
 
-    @ApiProperty()
-    @IsString()
-    @IsOptional()
-    @MinLength(4)
-    readonly title?: string;
-    
-    @ApiProperty()
-    @IsString()
-    @IsOptional()
-    @MinLength(4)
-    readonly description?: string;
+  @ApiProperty({ minLength: 4, maxLength: 50 })
+  readonly title: string;
 
-    @ApiProperty()
-    @IsBoolean()
-    @IsOptional()
-    readonly completed?: boolean;
-    
-    @ApiProperty()
-    @IsDate()
-    @IsOptional()
-    readonly createdAt?: Date;
+  @ApiProperty({ minLength: 4, maxLength: 255 })
+  readonly description: string;
 
-    @ApiProperty()
-    @IsDate()
-    @IsOptional()
-    readonly updatedAt?: Date;
+  @ApiProperty()
+  readonly completed: boolean;
 
-    constructor(id: string, title: string, description: string, completed: boolean, createdAt: Date, updatedAt: Date) {
-        this.id = id;
-        this.title = title;
-        this.description = description;
-        this.completed = completed;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
-    }
+  @ApiProperty()
+  readonly createdAt: Date;
 
+  @ApiProperty()
+  readonly updatedAt: Date;
+
+  constructor(
+    id: string,
+    title: string,
+    description: string,
+    completed: boolean,
+    createdAt: Date,
+    updatedAt: Date,
+  ) {
+    this.id = id;
+    this.title = title;
+    this.description = description;
+    this.completed = completed;
+    this.createdAt = createdAt;
+    this.updatedAt = updatedAt;
+  }
 }
