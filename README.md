@@ -7,6 +7,11 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Live demo](https://img.shields.io/badge/live-demo-2ea44f)](https://todos-nest-demo.vercel.app)
+
+🔗 **Live demo:** https://todos-nest-demo.vercel.app
+
+![Todos app public demo with sample tasks](docs/assets/demo.jpg)
 
 A full-stack TypeScript task manager pairing a **React 18 + Redux Toolkit** SPA with a layered **NestJS + TypeORM** REST API backed by **PostgreSQL** (Neon in production, Docker Postgres 17 locally). Configured as a single **Vercel** project serving static frontend assets alongside one NestJS serverless function under `/api`.
 
