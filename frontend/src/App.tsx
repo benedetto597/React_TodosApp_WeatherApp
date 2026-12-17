@@ -6,11 +6,9 @@ import ErrorBoundary from './components/Errors';
 function App() {
   return (
     <div className="App">
-      <main className="App-header">
-        <ErrorBoundary>
-          <TodoList />
-        </ErrorBoundary>
-      </main>
+      <ErrorBoundary>
+        <TodoList />
+      </ErrorBoundary>
     </div>
   );
 }

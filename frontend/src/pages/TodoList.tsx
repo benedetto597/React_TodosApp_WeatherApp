@@ -16,6 +16,8 @@ import DescriptionInput from '../components/DescriptionInput';
 const GITHUB_REPO_URL =
   'https://github.com/benedetto597/React_TodosApp_WeatherApp';
 
+const PORTFOLIO_URL = 'https://github.com/benedetto597';
+
 export function TodoList() {
   const dispatch = useAppDispatch();
   const todos = useAppSelector(get);
@@ -75,106 +77,171 @@ export function TodoList() {
     }
   };
 
+  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    SubmitHandler();
+  };
+
   return (
     <div className={styles.page}>
-      <div className={styles.notice} role="note">
-        <span>
-          Public demo: data is shared, resets periodically. Don&apos;t enter
-          personal information.
-        </span>{' '}
-        <a
-          className={styles.repoLink}
-          href={GITHUB_REPO_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          GitHub Repository
-        </a>
-      </div>
-
-      {apiError && (
-        <div className={styles.apiError} role="alert">
-          <span>{apiError}</span>
-          <div className={styles.apiErrorActions}>
-            <button
-              type="button"
-              className={styles.smallButton}
-              onClick={() => dispatch(fetchTodos())}
-            >
-              Retry
-            </button>
-            <button
-              type="button"
-              className={styles.smallButton}
-              onClick={() => dispatch(clearApiError())}
-              aria-label="Dismiss error"
-            >
-              ×
-            </button>
+      <header className="dk-plate">
+        <div className="dk-wrap">
+          <div className="dk-plate__top">
+            <a className="dk-plate__owner" href={PORTFOLIO_URL}>
+              Edgar Benedetto’s portfolio
+            </a>
+            <a className="dk-plate__source" href={GITHUB_REPO_URL}>
+              View source on GitHub
+            </a>
+          </div>
+          <div className="dk-plate__grid">
+            <div>
+              <h1 className="dk-plate__name">Todos</h1>
+              <p className="dk-plate__summary">
+                A full-stack task list: React and Redux on the front end, a
+                NestJS + TypeORM API backed by PostgreSQL, deployed as one
+                serverless app.
+              </p>
+            </div>
+            <dl className="dk-plate__specs">
+              <dt>Stack</dt>
+              <dd className="dk-chips">
+                <span className="dk-chip">React</span>
+                <span className="dk-chip">Redux Toolkit</span>
+                <span className="dk-chip">NestJS</span>
+                <span className="dk-chip">TypeORM</span>
+                <span className="dk-chip">PostgreSQL</span>
+              </dd>
+              <dt>Data</dt>
+              <dd>
+                Public demo: data is shared and resets periodically. Don&apos;t
+                enter personal information.
+              </dd>
+              <dt>Source</dt>
+              <dd>
+                <a href={GITHUB_REPO_URL}>
+                  benedetto597/React_TodosApp_WeatherApp
+                </a>
+              </dd>
+            </dl>
           </div>
         </div>
-      )}
+      </header>
 
-      <div className={styles.board}>
-        <div className={styles.contaiter}>
-          <h2 className={styles.h2}>New Task</h2>
-          <div className={styles.fieldRow}>
-            <TitleInput
-              value={title}
-              onChange={ChangeHandlerTitle}
-              error={error}
-            />
-          </div>
-          <div className={styles.fieldRow}>
-            <DescriptionInput
-              value={description}
-              onChange={ChangeHandlerDesc}
-            />
-          </div>
-          <div className={styles.actionsRow}>
-            <label className={styles.checkboxLabel}>
-              <span className={styles.h3}>Completed</span>
-              <input
-                type="checkbox"
-                checked={completed}
-                onChange={(e) => setCompleted(e.target.checked)}
-              />
-            </label>
-            <div className={styles.addGroup}>
-              <span className={styles.h3}>Add Task</span>
+      <main className={`dk-wrap ${styles.main}`}>
+        {apiError && (
+          <div className={styles.apiError} role="alert">
+            <span className={styles.apiErrorText}>{apiError}</span>
+            <div className={styles.apiErrorActions}>
               <button
                 type="button"
-                className={styles.button}
-                onClick={SubmitHandler}
-                disabled={submitting}
-                aria-label="Add task"
+                className={`dk-btn ${styles.rowBtn}`}
+                onClick={() => dispatch(fetchTodos())}
               >
-                +
+                Retry
+              </button>
+              <button
+                type="button"
+                className={`dk-btn dk-btn--ghost ${styles.rowBtn} ${styles.dismissBtn}`}
+                onClick={() => dispatch(clearApiError())}
+                aria-label="Dismiss error"
+              >
+                Dismiss
               </button>
             </div>
           </div>
-        </div>
+        )}
 
-        <div className={styles.wrapper}>
-          {status === 'loading' ? (
-            <div className={styles.statusMessage} role="status">
-              Loading tasks...
+        <div className={styles.board}>
+          <section
+            className={`dk-panel ${styles.formPanel}`}
+            aria-labelledby="new-task-heading"
+          >
+            <h2 id="new-task-heading" className={styles.panelTitle}>
+              New task
+            </h2>
+            <form className={styles.form} onSubmit={handleFormSubmit} noValidate>
+              <div className="dk-field">
+                <label htmlFor="new-task-title">Title</label>
+                <TitleInput
+                  id="new-task-title"
+                  value={title}
+                  onChange={ChangeHandlerTitle}
+                  error={error}
+                />
+              </div>
+
+              <div className="dk-field">
+                <label htmlFor="new-task-description">Description</label>
+                <DescriptionInput
+                  id="new-task-description"
+                  value={description}
+                  onChange={ChangeHandlerDesc}
+                  rows={3}
+                />
+              </div>
+
+              <label className={styles.checkboxLabel}>
+                <input
+                  type="checkbox"
+                  className={styles.checkbox}
+                  checked={completed}
+                  onChange={(e) => setCompleted(e.target.checked)}
+                />
+                <span>Mark as completed</span>
+              </label>
+
+              <div className={styles.formActions}>
+                <button
+                  type="submit"
+                  className={`dk-btn dk-btn--primary ${styles.submitButton}`}
+                  disabled={submitting}
+                >
+                  {submitting ? 'Adding...' : 'Add task'}
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section
+            className={`dk-panel ${styles.listPanel}`}
+            aria-labelledby="tasks-heading"
+          >
+            <div className={styles.listHeader}>
+              <h2 id="tasks-heading" className={styles.panelTitle}>
+                Tasks{' '}
+                <span className={`dk-num ${styles.taskCount}`}>
+                  ({todos.length})
+                </span>
+              </h2>
             </div>
-          ) : todos.length === 0 ? (
-            <div className={styles.statusMessage}>
-              No tasks yet. Add your first task on the left.
-            </div>
-          ) : (
-            <ul className={styles.taskList}>
-              {todos.map((t) => (
-                <li key={t.id} className={styles.taskListItem}>
-                  <Task todo={t} />
-                </li>
-              ))}
-            </ul>
-          )}
+
+            {status === 'loading' ? (
+              <div className={styles.statusMessage} role="status">
+                Loading tasks...
+              </div>
+            ) : todos.length === 0 ? (
+              <div className={styles.statusMessage}>
+                No tasks yet. Add one with the form.
+              </div>
+            ) : (
+              <ul className={styles.taskList}>
+                {todos.map((t) => (
+                  <li key={t.id} className={styles.taskListItem}>
+                    <Task todo={t} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </div>
-      </div>
+      </main>
+
+      <footer className="dk-footer">
+        <div className="dk-wrap">
+          Built by <a href={PORTFOLIO_URL}>Edgar Benedetto</a>.
+        </div>
+      </footer>
     </div>
   );
 }

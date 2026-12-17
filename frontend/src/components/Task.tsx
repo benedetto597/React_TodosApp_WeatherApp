@@ -54,53 +54,54 @@ export function Task({ todo }: Props) {
   };
 
   return (
-    <div className={styles.task}>
-      <div className={styles.taskGrid}>
-        <div className={styles.column}>
-          <div className={styles.fieldRow}>
-            <TitleInput
-              value={title}
-              onChange={ChangeHandlerTitle}
-              error={error}
-            />
-          </div>
-          <div className={styles.actionsRow}>
-            <label className={styles.checkboxLabel}>
-              <span className={styles.h3}>Completed</span>
-              <input
-                type="checkbox"
-                checked={completed}
-                onChange={(e) => setCompleted(e.target.checked)}
-              />
-            </label>
-            <div className={styles.buttonGroup}>
-              <button
-                type="button"
-                className={styles.button}
-                onClick={SubmitHandler}
-                aria-label="Save task"
-              >
-                ✔
-              </button>
-              <button
-                type="button"
-                className={styles.button}
-                onClick={() => dispatch(remove(todo))}
-                aria-label="Delete task"
-              >
-                ✖
-              </button>
-            </div>
-          </div>
-        </div>
-        <div className={styles.fieldRow}>
-          <DescriptionInput
-            value={description}
-            onChange={ChangeHandlerDesc}
-          />
-        </div>
+    <div className={styles.taskRow}>
+      <label className={styles.taskCheckboxLabel}>
+        <input
+          type="checkbox"
+          className={styles.checkbox}
+          checked={completed}
+          onChange={(e) => setCompleted(e.target.checked)}
+        />
+        <span className="dk-visually-hidden">Completed</span>
+      </label>
+
+      <div className={styles.taskContent}>
+        <TitleInput
+          value={title}
+          onChange={ChangeHandlerTitle}
+          error={error}
+          aria-label="Task title"
+          className={`${styles.taskTitleInput} ${
+            completed ? styles.taskTitleCompleted : ''
+          }`}
+        />
+        <DescriptionInput
+          value={description}
+          onChange={ChangeHandlerDesc}
+          aria-label="Task description"
+          rows={2}
+          className={styles.taskDescInput}
+        />
       </div>
-      <div className={styles.hr} />
+
+      <div className={styles.taskActions}>
+        <button
+          type="button"
+          className={`dk-btn ${styles.rowBtn}`}
+          onClick={SubmitHandler}
+          aria-label="Save task"
+        >
+          Save
+        </button>
+        <button
+          type="button"
+          className={`dk-btn dk-btn--ghost ${styles.rowBtn} ${styles.deleteBtn}`}
+          onClick={() => dispatch(remove(todo))}
+          aria-label="Delete task"
+        >
+          Delete
+        </button>
+      </div>
     </div>
   );
 }

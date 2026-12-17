@@ -7,6 +7,10 @@ interface RequiredInputProps {
   onBlur?: React.FocusEventHandler<HTMLInputElement>;
   error?: string;
   value?: InputType;
+  id?: string;
+  className?: string;
+  placeholder?: string;
+  'aria-label'?: string;
 }
 
 interface RequiredTextAreaProps {
@@ -14,6 +18,11 @@ interface RequiredTextAreaProps {
   onBlur?: React.FocusEventHandler<HTMLTextAreaElement>;
   error?: string;
   value?: InputType;
+  id?: string;
+  className?: string;
+  placeholder?: string;
+  rows?: number;
+  'aria-label'?: string;
 }
 
 interface ValidatedInputState {

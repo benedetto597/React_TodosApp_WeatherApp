@@ -1,352 +1,292 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html,
-body {
-  width: 100%;
-  min-height: 100%;
-  margin: 0;
-  padding: 0;
-  background: linear-gradient(135deg, #f3e7e9 0%, #e3eeff 52%, #d8c8e8 100%);
-  background-attachment: fixed;
-  color: #261935;
-}
-
 .page {
-  width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 20px 16px 32px;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 16px;
 }
 
-.notice {
-  width: 100%;
-  max-width: 1040px;
-  padding: 12px 16px;
-  border-radius: 10px;
-  background-color: rgba(255, 255, 255, 0.65);
-  border: 1px solid rgba(38, 25, 53, 0.16);
-  box-shadow: 0 4px 12px rgba(38, 25, 53, 0.08);
-  font-size: 14px;
-  line-height: 1.5;
-  color: #261935;
-  text-align: center;
+.main {
+  flex: 1;
+  padding-top: 32px;
 }
 
-.repoLink {
-  color: #6b1c38;
-  font-weight: 700;
-  text-decoration: underline;
-  word-break: break-word;
-}
-
-.repoLink:hover,
-.repoLink:focus {
-  color: #452646;
-}
-
+/* ---------- API error banner ---------- */
 .apiError {
-  width: 100%;
-  max-width: 1040px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background-color: rgba(180, 35, 24, 0.12);
-  border: 1px solid rgba(180, 35, 24, 0.35);
-  color: #700909;
-  font-size: 14px;
-  font-weight: 600;
+  margin-bottom: 24px;
+  padding: 12px 16px;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--error) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--error) 35%, var(--rule));
+  color: var(--error);
+  font-size: 0.9375rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  text-align: left;
+  gap: 12px;
+}
+
+.apiErrorText {
+  font-weight: 500;
+  overflow-wrap: anywhere;
 }
 
 .apiErrorActions {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
-.smallButton {
-  appearance: none;
-  border: 1px solid rgba(112, 9, 9, 0.4);
-  background: rgba(255, 255, 255, 0.7);
-  color: #700909;
-  border-radius: 6px;
-  padding: 4px 10px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
+.dismissBtn {
+  color: var(--error);
 }
 
-.smallButton:hover,
-.smallButton:focus {
-  background: rgba(255, 255, 255, 0.95);
+.dismissBtn:hover {
+  background: color-mix(in srgb, var(--error) 10%, transparent);
 }
 
+/* ---------- two-column layout ---------- */
 .board {
-  width: 100%;
-  max-width: 1040px;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
   gap: 24px;
+  align-items: start;
 }
 
-.contaiter {
-  flex: 0 0 360px;
-  width: 100%;
-  max-width: 380px;
-  background-color: rgba(255, 255, 255, 0.45);
-  text-align: center;
-  border-radius: 12px;
-  box-shadow: 0 5px 15px rgba(38, 25, 53, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(10px);
-  padding: 20px;
+.formPanel {
+  position: sticky;
+  top: 24px;
 }
 
-.wrapper {
-  flex: 1 1 0;
+.listPanel {
+  min-width: 0;
+}
+
+.panelTitle {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0 0 16px;
+  color: var(--ink);
+}
+
+.listHeader {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.listHeader .panelTitle {
+  margin: 0;
+}
+
+.taskCount {
+  color: var(--graphite);
+  font-weight: 500;
+}
+
+/* ---------- new task form ---------- */
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.inputWrapper {
   width: 100%;
   min-width: 0;
-  min-height: 360px;
-  max-height: 620px;
-  overflow-y: auto;
-  background-color: rgba(255, 255, 255, 0.45);
-  text-align: center;
-  border-radius: 12px;
-  box-shadow: 0 5px 15px rgba(38, 25, 53, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(10px);
-  padding: 16px;
 }
 
+.textarea {
+  min-height: 84px;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.checkboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  cursor: pointer;
+  width: fit-content;
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.formActions {
+  display: flex;
+  align-items: center;
+}
+
+.submitButton {
+  width: 100%;
+}
+
+.errorInput {
+  font-size: 0.8125rem;
+  color: var(--error);
+  margin-top: 6px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- task list ---------- */
 .statusMessage {
-  padding: 36px 16px;
-  font-size: 16px;
-  font-weight: 600;
-  color: #452646;
+  padding: 36px 8px;
+  font-size: 0.9375rem;
+  color: var(--graphite);
+  text-align: center;
 }
 
 .taskList {
   list-style: none;
   margin: 0;
   padding: 0;
-  width: 100%;
 }
 
 .taskListItem {
-  list-style: none;
-  margin: 0;
-  padding: 4px 0;
+  padding-block: 14px;
 }
 
-.task {
-  margin-bottom: 12px;
+.taskListItem + .taskListItem {
+  border-top: 1px solid var(--rule);
 }
 
-.taskGrid {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+.taskListItem:last-child {
+  padding-bottom: 2px;
 }
 
-.column {
-  flex: 1 1 50%;
-  min-width: 0;
+/* ---------- task row ---------- */
+.taskRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px 12px;
+  align-items: start;
+}
+
+.taskCheckboxLabel {
+  display: inline-flex;
+  align-items: center;
+  padding-top: 7px;
+  cursor: pointer;
+}
+
+.taskContent {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-}
-
-.fieldRow {
-  width: 100%;
-  flex: 1 1 50%;
+  gap: 2px;
   min-width: 0;
-  margin-bottom: 12px;
 }
 
-.actionsRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 8px;
-}
-
-.checkboxLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-}
-
-.addGroup,
-.buttonGroup {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-input[type='checkbox'] {
-  -webkit-appearance: none;
-  appearance: none;
-  background-color: rgba(146, 85, 80, 0.14);
-  margin: 0;
-  font: inherit;
-  color: #261935;
-  width: 18px;
-  height: 18px;
-  border: 2px solid currentColor;
-  border-radius: 4px;
-  display: grid;
-  place-content: center;
-  cursor: pointer;
-}
-
-input[type='checkbox']::before {
-  content: '';
-  width: 10px;
-  height: 10px;
-  transform: scale(0);
-  transition: 120ms transform ease-in-out;
-  box-shadow: inset 1em 1em #6b1c38;
-  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
-}
-
-input[type='checkbox']:checked::before {
-  transform: scale(1);
-}
-
-.textbox {
-  font-size: 15px;
-  padding: 6px 10px;
-  width: 100%;
-  text-align: center;
-  border-radius: 6px;
-  outline: none;
-  border: none;
-  height: 38px;
-  background: rgba(38, 25, 53, 0.09);
-  color: #261935;
-  box-shadow: 0 0 4px rgba(0, 0, 0, 0.2) inset;
-  letter-spacing: 0.5px;
+.taskRow .taskTitleInput {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 4px 8px;
+  min-height: 32px;
   font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--ink);
+  transition: border-color 0.15s, background-color 0.15s;
 }
 
-::placeholder {
-  color: #452646;
+.taskRow .taskTitleInput:hover {
+  border-color: var(--rule);
+  background: var(--paper);
 }
 
-.textarea {
-  font-size: 15px;
-  padding: 8px 10px;
-  width: 100%;
-  min-width: 0;
-  min-height: 92px;
-  max-height: 150px;
+.taskRow .taskTitleInput:focus {
+  border-color: var(--accent);
+  background: var(--paper);
+}
+
+.taskRow .taskTitleCompleted {
+  text-decoration: line-through;
+  color: var(--graphite);
+}
+
+.taskRow .taskDescInput {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 4px 8px;
+  min-height: 32px;
+  font-weight: 400;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--graphite);
   resize: vertical;
-  text-align: left;
-  border-radius: 6px;
-  outline: none;
-  border: none;
-  background: rgba(38, 25, 53, 0.09);
-  color: #261935;
-  box-shadow: 0 0 4px rgba(0, 0, 0, 0.2) inset;
-  letter-spacing: 0.4px;
-  font-weight: 500;
-  font-family: inherit;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
 }
 
-.h2 {
-  font-size: 28px;
-  margin: 0 0 16px;
-  color: #261935;
-  letter-spacing: 2px;
-  font-weight: 700;
+.taskRow .taskDescInput:hover {
+  border-color: var(--rule);
+  background: var(--paper);
 }
 
-.errorInput {
-  font-size: 13px;
-  color: #700909;
-  padding: 6px 0 0;
-  font-weight: 600;
-  word-break: break-word;
+.taskRow .taskDescInput:focus {
+  border-color: var(--accent);
+  background: var(--paper);
+  color: var(--ink);
 }
 
-.h3 {
-  font-size: 15px;
-  color: #261935;
-  font-weight: 600;
-  margin: 0;
+.taskActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 2px;
+  flex-shrink: 0;
 }
 
-.button {
-  appearance: none;
-  font-size: 16px;
-  padding: 6px 14px;
-  outline: none;
-  border: 2px solid transparent;
-  color: #ffffff;
-  cursor: pointer;
-  background-color: rgba(107, 28, 56, 0.78);
-  transition: background-color 0.15s, border-color 0.15s;
-  border-radius: 20px;
-  font-weight: 700;
+.rowBtn {
+  min-height: 32px;
+  padding: 5px 12px;
+  font-size: 0.875rem;
 }
 
-.button:hover,
-.button:focus {
-  border-color: rgba(38, 25, 53, 0.5);
-  background-color: rgba(107, 28, 56, 0.95);
+.deleteBtn {
+  color: var(--error);
 }
 
-.button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
+.deleteBtn:hover {
+  background: color-mix(in srgb, var(--error) 10%, transparent);
+  border-color: transparent;
 }
 
-.hr {
-  width: 100%;
-  height: 1px;
-  background-color: rgba(38, 25, 53, 0.2);
-  margin-top: 12px;
-}
-
-@media (max-width: 820px) {
+/* ---------- responsive ---------- */
+@media (max-width: 899px) {
   .board {
-    flex-direction: column;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .contaiter {
-    flex: none;
-    max-width: 100%;
+  .formPanel {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .main {
+    padding-top: 24px;
   }
 
-  .wrapper {
-    max-height: none;
+  .formPanel,
+  .listPanel {
+    padding: 16px;
   }
 
-  .taskGrid {
-    flex-direction: column;
+  .taskRow {
+    grid-template-columns: auto minmax(0, 1fr);
   }
 
-  .column,
-  .fieldRow {
-    width: 100%;
-    flex: none;
+  .taskActions {
+    grid-column: 2;
+    justify-content: flex-start;
+    padding-top: 4px;
   }
 }
