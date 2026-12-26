@@ -214,6 +214,24 @@ describe('API de Todos', () => {
       expect(await list()).toHaveLength(5);
     });
 
+    it('no duplica los ejemplos con visitas simultáneas', async () => {
+      // Un solo servidor a la escucha, y más visitas que conexiones tiene el pool.
+      const server = app.getHttpServer();
+      if (!server.listening) {
+        await new Promise<void>((done) => server.listen(0, done));
+      }
+      for (const round of ['tabla vacía', 'ejemplos vencidos']) {
+        const bodies = await Promise.all(
+          Array.from({ length: 25 }, async () => await list()),
+        );
+        expect(await sql('SELECT id FROM todos'), round).toHaveLength(5);
+        for (const body of bodies) {
+          expect(body, round).toHaveLength(5);
+        }
+        await sql(`UPDATE todos SET "createdAt" = now() - interval '25 hours'`);
+      }
+    });
+
     it('restaura los ejemplos editados cuando vencen', async () => {
       const [seed] = await list();
       await api()
