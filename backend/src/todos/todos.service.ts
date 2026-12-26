@@ -1,11 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { CreateTodoDto } from './dto/create-todo.dto';
-import { TodoDto } from './dto/todo.dto';
-import { UpdateTodoDto } from './dto/update-todo.dto';
-import { Todo } from './entities/todo.entity';
-import { TodoMapper } from './mapper/todos.mapper';
-import { TodosRepository } from './repository/todo.repository';
+import { CreateTodoDto } from './dto/create-todo.dto.js';
+import { TodoDto } from './dto/todo.dto.js';
+import { UpdateTodoDto } from './dto/update-todo.dto.js';
+import { Todo } from './entities/todo.entity.js';
+import { TodoMapper } from './mapper/todos.mapper.js';
+import { TodosRepository } from './repository/todo.repository.js';
 
 export const DEMO_SEED_TODOS: ReadonlyArray<{
   title: string;

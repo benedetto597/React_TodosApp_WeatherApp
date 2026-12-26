@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DeleteResult, LessThan, Repository } from 'typeorm';
-import { CreateTodoDto } from '../dto/create-todo.dto';
-import { UpdateTodoDto } from '../dto/update-todo.dto';
-import { Todo } from '../entities/todo.entity';
-import { TodoMapper } from '../mapper/todos.mapper';
+import { CreateTodoDto } from '../dto/create-todo.dto.js';
+import { UpdateTodoDto } from '../dto/update-todo.dto.js';
+import { Todo } from '../entities/todo.entity.js';
+import { TodoMapper } from '../mapper/todos.mapper.js';
 
 @Injectable()
 export class TodosRepository {
@@ -34,7 +34,10 @@ export class TodosRepository {
   }
 
   async updateTodo(todoDTO: UpdateTodoDto): Promise<Todo | undefined> {
-    const existing = await this.todosRepository.findOne(todoDTO.id);
+    if (!todoDTO.id) {
+      return undefined;
+    }
+    const existing = await this.todosRepository.findOneBy({ id: todoDTO.id });
     if (!existing) {
       return undefined;
     }
@@ -50,16 +53,22 @@ export class TodosRepository {
     return this.todosRepository.save(existing);
   }
 
-  deleteById(id: string): Promise<DeleteResult> {
-    return this.todosRepository.delete(id);
+  async deleteById(id: string): Promise<DeleteResult> {
+    if (!id) {
+      return { raw: [], affected: 0 };
+    }
+    return this.todosRepository.delete({ id });
   }
 
   countSeed(): Promise<number> {
-    return this.todosRepository.count({ where: { isSeed: true } });
+    return this.todosRepository.countBy({ isSeed: true });
   }
 
   // Seed rows expire too, so visitor edits to them are reverted on re-seed.
-  deleteExpired(cutoff: Date): Promise<DeleteResult> {
+  async deleteExpired(cutoff: Date): Promise<DeleteResult> {
+    if (!cutoff) {
+      return { raw: [], affected: 0 };
+    }
     return this.todosRepository.delete({ createdAt: LessThan(cutoff) });
   }
 
@@ -71,7 +80,7 @@ export class TodosRepository {
       where: { isSeed: false },
       order: { createdAt: 'ASC', id: 'ASC' },
       take: limit,
-      select: ['id'],
+      select: { id: true },
     });
     if (oldest.length > 0) {
       await this.todosRepository.delete(oldest.map((todo) => todo.id));

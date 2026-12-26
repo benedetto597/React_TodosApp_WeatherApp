@@ -11,10 +11,10 @@ import {
   Post,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { CreateTodoDto } from './dto/create-todo.dto';
-import { TodoDto } from './dto/todo.dto';
-import { UpdateTodoDto } from './dto/update-todo.dto';
-import { TodosService } from './todos.service';
+import { CreateTodoDto } from './dto/create-todo.dto.js';
+import { TodoDto } from './dto/todo.dto.js';
+import { UpdateTodoDto } from './dto/update-todo.dto.js';
+import { TodosService } from './todos.service.js';
 
 @ApiTags('todos')
 @Controller('todos')

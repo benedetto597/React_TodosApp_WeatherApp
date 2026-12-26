@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import 'pg';
 import type { Request, Response } from 'express';
-import { createApp } from './app.factory';
+import { createApp } from './app.factory.js';
 
 type RequestHandler = (req: Request, res: Response) => unknown;
 

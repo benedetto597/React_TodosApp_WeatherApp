@@ -1,9 +1,9 @@
 # React TodosApp
 
-![TypeScript](https://img.shields.io/badge/TypeScript-4.x-3178C6?logo=typescript&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-1.8-764ABC?logo=redux&logoColor=white)
-![NestJS](https://img.shields.io/badge/NestJS-8-E0234E?logo=nestjs&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -22,8 +22,8 @@ A full-stack TypeScript task manager pairing a **React 18 + Redux Toolkit** SPA 
 This repository organizes both client and server in one monorepo deployable as a single Vercel project from the repository root:
 
 - **Frontend (`frontend/`)**: Responsive React 18 + Redux Toolkit SPA using Axios thunks targeting `/api` by default (`REACT_APP_API_URL` override supported), with form validation HOCs (`TitleInput`, `DescriptionInput`), cold-start loading state, non-crashing API error banner, and a React `ErrorBoundary`.
-- **Backend (`backend/`)**: Modular NestJS 8 API (`TodosModule`: `Controller -> Service -> Repository + Mapper`) using TypeORM 0.2 and `pg`, shared app bootstrap (`app.factory.ts`) reused by both local dev (`main.ts`) and serverless execution (`serverless.ts`), global `ValidationPipe`, and optional public demo safety guards.
-- **Serverless Entry (`api/index.js`)**: Thin CommonJS Vercel Function delegating all `/api/*` traffic (via `vercel.json` rewrite) to the compiled NestJS serverless handler with cached per-instance initialization.
+- **Backend (`backend/`)**: Modular NestJS 12 (native ESM) API (`TodosModule`: `Controller -> Service -> Repository + Mapper`) using TypeORM 0.3 and `pg`, schema managed via versioned migrations executed on bootstrap with PostgreSQL transaction advisory locks, shared app bootstrap (`app.factory.ts`) reused by both local dev (`main.ts`) and serverless execution (`serverless.ts`), global `ValidationPipe`, and optional public demo safety guards.
+- **Serverless Entry (`api/index.js`)**: Thin CommonJS Vercel Function delegating all `/api/*` traffic (via `vercel.json` rewrite) to the compiled ESM NestJS serverless handler (`backend/dist/serverless.js`) via dynamic `import()` with cached per-instance initialization.
 - **Database (`docker-compose.yml` / Neon)**: PostgreSQL 17 with SSL automatically enabled for remote hosts (`rejectUnauthorized: true`) and disabled for local hosts (`localhost` / `127.0.0.1`).
 
 > **Scope note:** Although the repository is named `React_TodosApp_WeatherApp`, only the TodosApp frontend and backend are implemented.
@@ -49,14 +49,14 @@ flowchart LR
     subgraph Vercel["Vercel Project (Repo Root)"]
         STATIC["Static Assets<br/>(frontend/build)"]
         EDGE["Rewrite /api/(.*) -> /api/index"]
-        FN["api/index.js<br/>(CommonJS Serverless Entry)"]
+        FN["api/index.js<br/>(CommonJS Entry -> ESM import)"]
     end
 
-    subgraph API["Backend (NestJS 8, prefix /api)"]
+    subgraph API["Backend (NestJS 12 ESM, prefix /api)"]
         FACTORY["app.factory.ts + serverless.ts<br/>(Cached Init, Global ValidationPipe)"]
         CTRL["AppController & TodosController"]
         SVC["TodosService<br/>(CRUD + DEMO_MODE Safety)"]
-        REPO["TodosRepository & TodoMapper<br/>(TypeORM 0.2 + pg, pool max 3)"]
+        REPO["TodosRepository & TodoMapper<br/>(TypeORM 0.3 + pg, pool max 3)"]
     end
 
     DB[("PostgreSQL 17 / Neon<br/>(todos table)")]
@@ -88,7 +88,7 @@ All routes share the global `/api` prefix:
 
 ### Data model (`todos` table)
 
-Managed by TypeORM (`backend/src/todos/entities/todo.entity.ts`, synchronized unless `DB_SYNC=false`):
+Managed by TypeORM migrations in `backend/src/migrations/` (run automatically during app bootstrap under a PostgreSQL `pg_advisory_xact_lock` unless `DB_MIGRATE=false`; `synchronize` is disabled by default and only enabled when `DB_SYNC=true`):
 
 | Column | Type | Notes |
 |---|---|---|
@@ -105,16 +105,16 @@ Managed by TypeORM (`backend/src/todos/entities/todo.entity.ts`, synchronized un
 | Layer | Technology |
 |---|---|
 | Frontend | React 18, TypeScript, Redux Toolkit 1.8, React Redux, Axios, CSS Modules, Create React App (`react-scripts` 5) |
-| Backend | NestJS 8, TypeScript, TypeORM 0.2, `pg`, `@nestjs/config`, `class-validator`, `class-transformer`, `@nestjs/swagger` |
+| Backend | NestJS 12 (ESM), TypeScript 6.0, TypeORM 0.3, `pg`, `@nestjs/config`, `class-validator`, `class-transformer`, `@nestjs/swagger` |
 | Database | PostgreSQL 17 (Docker Compose locally, Neon Postgres in production) |
 | Deployment | Vercel (static CRA build + single Node.js 22 serverless function via `api/index.js`) |
-| Testing | Jest 27 (database-free backend unit tests) |
+| Testing | Vitest + SWC (database-free backend unit tests and PostgreSQL e2e tests) |
 
 ## Getting started
 
 ### Prerequisites
 
-- **Node.js** 22.x (or 18+) and **npm**
+- **Node.js** 22.12+ and **npm**
 - **Docker** and **Docker Compose** (for local PostgreSQL)
 
 ### 1. Start PostgreSQL locally
@@ -143,7 +143,8 @@ Example local `backend/.env`:
 
 ```env
 DATABASE_URL=postgresql://todos_user:localdev@localhost:5432/todos_app
-DB_SYNC=true
+DB_SYNC=false
+DB_MIGRATE=true
 DEMO_MODE=true
 MAX_TODOS=50
 DEMO_TTL_HOURS=24
@@ -188,14 +189,17 @@ Open `http://localhost:3001` in your browser.
    - `DEMO_MODE=true`
    - `MAX_TODOS=50`
    - `DEMO_TTL_HOURS=24`
-   - `DB_SYNC=true` (set to `false` once schema migrations are managed separately)
+   - `DB_SYNC=false` (default; schema changes are applied via migrations on bootstrap)
+   - `DB_MIGRATE=true` (default; set to `false` to skip running pending migrations on bootstrap)
 
 ## Configuration
 
 | Variable | Default | Scope | Purpose |
 |---|---|---|---|
 | `DATABASE_URL` | *(required)* | Backend | PostgreSQL connection URI; SSL is enabled (`rejectUnauthorized: true`) for remote hosts and disabled for `localhost`/`127.0.0.1` |
-| `DB_SYNC` | `true` | Backend | Controls TypeORM `synchronize` (`false` disables auto-sync) |
+| `DB_SYNC` | `false` | Backend | Enables TypeORM `synchronize` only when explicitly set to `true` (default off; schema is managed via migrations) |
+| `DB_MIGRATE` | `true` | Backend | Runs pending TypeORM migrations on app bootstrap inside a `pg_advisory_xact_lock` transaction (set to `false` to skip) |
+| `TEST_DATABASE_URL` | *(required for e2e)* | Backend tests | Local throwaway PostgreSQL URI (`localhost`/`127.0.0.1`) used by e2e tests (the suite resets the `public` schema) |
 | `DEMO_MODE` | `false` | Backend | Enables public demo expiration, empty-table seeding, and row capping when set to `true` |
 | `DEMO_TTL_HOURS` | `24` | Backend | Age threshold (hours) after which tasks are deleted during listing when `DEMO_MODE=true` |
 | `MAX_TODOS` | `50` | Backend | Maximum total rows allowed when `DEMO_MODE=true`; creating beyond this cap evicts oldest non-seed rows |
@@ -211,9 +215,25 @@ Backend unit tests run without a database:
 npm test --prefix backend
 ```
 
-Build verification:
+Backend e2e tests **drop and recreate the `public` schema**, so give them a separate throwaway database through `TEST_DATABASE_URL` (only `localhost` / `127.0.0.1` is accepted). Never point it at your development database:
 
 ```bash
+docker exec todos-postgres createdb -U todos_user todos_test
+TEST_DATABASE_URL=postgresql://todos_user:$POSTGRES_PASSWORD@localhost:5432/todos_test npm run test:e2e --prefix backend
+```
+
+On Windows PowerShell:
+
+```powershell
+docker exec todos-postgres createdb -U todos_user todos_test
+$env:TEST_DATABASE_URL="postgresql://todos_user:$($env:POSTGRES_PASSWORD)@localhost:5432/todos_test"; npm run test:e2e --prefix backend
+```
+
+Typecheck, lint, and build verification:
+
+```bash
+npm run typecheck --prefix backend
+npm run lint --prefix backend
 npm run build --prefix backend
 CI=true npm run build --prefix frontend
 ```
@@ -222,15 +242,19 @@ CI=true npm run build --prefix frontend
 
 ```text
 api/
-  index.js                            # Vercel CommonJS serverless entry -> backend/dist/serverless
+  index.js                            # Vercel CommonJS serverless entry -> dynamic import of backend/dist/serverless.js
 backend/
   src/
     app.factory.ts                    # Shared NestJS + Express app factory (prefix /api, ValidationPipe, Swagger)
     main.ts                           # Local HTTP server entrypoint (port 3000)
     serverless.ts                     # Cached serverless handler for Vercel
-    app.module.ts                     # ConfigModule + TypeORM PostgreSQL setup with host-aware SSL
+    app.module.ts                     # ConfigModule + TypeORM 0.3 setup with host-aware SSL & locked bootstrap migrations
     app.controller.ts                 # GET /api and GET /api/health
     app.controller.spec.ts            # Unit tests for AppController and SSL resolution
+    migrations/
+      1700000000000-InitialTodosSchema.ts # Idempotent baseline schema migration matching production todos table
+      index.ts                        # Explicit migration class registry (bundled by Vercel)
+      run-migrations.ts               # Transaction-scoped pg_advisory_xact_lock migration runner
     todos/
       todos.module.ts                 # Todos feature module
       todos.controller.ts             # REST endpoints under /api/todos
@@ -242,7 +266,10 @@ backend/
         todo.dto.ts                   # Response DTO
       entities/todo.entity.ts         # PostgreSQL TypeORM entity (uuid, timestamptz, isSeed)
       mapper/todos.mapper.ts          # CreateTodoDto / Todo <-> TodoDto mapper
-      repository/todo.repository.ts   # TypeORM queries and demo cleanup helpers
+      repository/todo.repository.ts   # TypeORM 0.3 queries and demo cleanup helpers
+  vitest.config.ts                    # Vitest + SWC config for unit tests
+  vitest.e2e.config.ts                # Vitest + SWC config for sequential e2e tests
+  eslint.config.mjs                   # ESLint flat config for src and test
 frontend/
   src/
     App.tsx                           # Root component with ErrorBoundary
@@ -264,7 +291,6 @@ package.json                          # Root metadata pinning Node 22.x (CommonJ
 
 ## Roadmap
 
-- Add TypeORM migrations so production deployments can run with `DB_SYNC=false`.
 - Add rate limiting (`@nestjs/throttler`) and optional authentication for private workspaces.
 - Add automated frontend component and Redux slice tests alongside a GitHub Actions CI workflow.
 - Implement the originally planned WeatherApp module with an environment-configured weather API key.

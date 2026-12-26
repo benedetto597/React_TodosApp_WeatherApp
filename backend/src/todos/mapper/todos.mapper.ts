@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { CreateTodoDto } from '../dto/create-todo.dto';
-import { TodoDto } from '../dto/todo.dto';
-import { Todo } from '../entities/todo.entity';
+import { CreateTodoDto } from '../dto/create-todo.dto.js';
+import { TodoDto } from '../dto/todo.dto.js';
+import { Todo } from '../entities/todo.entity.js';
 
 @Injectable()
 export class TodoMapper {

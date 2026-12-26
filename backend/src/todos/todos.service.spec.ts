@@ -1,13 +1,15 @@
+import 'reflect-metadata';
 import { NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Todo } from './entities/todo.entity';
-import { TodoMapper } from './mapper/todos.mapper';
-import { TodosRepository } from './repository/todo.repository';
-import { DEMO_SEED_TODOS, TodosService } from './todos.service';
+import type { Mocked } from 'vitest';
+import { Todo } from './entities/todo.entity.js';
+import { TodoMapper } from './mapper/todos.mapper.js';
+import { TodosRepository } from './repository/todo.repository.js';
+import { DEMO_SEED_TODOS, TodosService } from './todos.service.js';
 
 describe('TodosService', () => {
   let service: TodosService;
-  let repository: jest.Mocked<TodosRepository>;
+  let repository: Mocked<TodosRepository>;
   let configValues: Record<string, string | undefined>;
   let originalEnv: NodeJS.ProcessEnv;
 
@@ -31,19 +33,19 @@ describe('TodosService', () => {
     configValues = {};
 
     repository = {
-      getAllTodos: jest.fn(),
-      count: jest.fn(),
-      newTodo: jest.fn(),
-      saveMany: jest.fn(),
-      updateTodo: jest.fn(),
-      deleteById: jest.fn(),
-      deleteExpired: jest.fn(),
-      countSeed: jest.fn(),
-      deleteOldestNonSeed: jest.fn(),
-    } as unknown as jest.Mocked<TodosRepository>;
+      getAllTodos: vi.fn(),
+      count: vi.fn(),
+      newTodo: vi.fn(),
+      saveMany: vi.fn(),
+      updateTodo: vi.fn(),
+      deleteById: vi.fn(),
+      deleteExpired: vi.fn(),
+      countSeed: vi.fn(),
+      deleteOldestNonSeed: vi.fn(),
+    } as unknown as Mocked<TodosRepository>;
 
     const configService = {
-      get: jest.fn((key: string) => configValues[key]),
+      get: vi.fn((key: string) => configValues[key]),
     } as unknown as ConfigService;
 
     service = new TodosService(repository, new TodoMapper(), configService);
@@ -70,7 +72,9 @@ describe('TodosService', () => {
       createdAt: todo.createdAt,
       updatedAt: todo.updatedAt,
     });
-    expect((result[0] as unknown as Record<string, unknown>).isSeed).toBeUndefined();
+    expect(
+      (result[0] as unknown as Record<string, unknown>).isSeed,
+    ).toBeUndefined();
   });
 
   it('expires old rows and re-seeds when no seed rows remain in DEMO_MODE', async () => {

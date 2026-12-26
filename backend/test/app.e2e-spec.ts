@@ -1,24 +1,26 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
-import * as request from 'supertest';
-import { AppModule } from './../src/app.module';
+import { bootApp, httpClient, resetSchema, useTestDatabase } from './helpers';
+
+useTestDatabase();
 
 describe('AppController (e2e)', () => {
-  let app: INestApplication;
+  let app: any;
+  let api: () => any;
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
+  beforeAll(async () => {
+    await resetSchema();
+    app = await bootApp();
+    api = await httpClient(app);
+  }, 60000);
 
-    app = moduleFixture.createNestApplication();
-    await app.init();
+  afterAll(async () => {
+    await app.close();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  it('/api (GET)', async () => {
+    await api().get('/api').expect(200).expect('Hello World!');
+  });
+
+  it('/api/health (GET)', async () => {
+    await api().get('/api/health').expect(200).expect({ status: 'ok' });
   });
 });

@@ -1,13 +1,14 @@
+import 'reflect-metadata';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ExpressAdapter } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import * as express from 'express';
-import { AppModule } from './app.module';
+import express, { type Express } from 'express';
+import { AppModule } from './app.module.js';
 
 export interface CreatedApp {
   app: INestApplication;
-  expressApp: express.Express;
+  expressApp: Express;
 }
 
 export async function createApp(): Promise<CreatedApp> {

@@ -1,7 +1,8 @@
+import 'reflect-metadata';
 import { Test, TestingModule } from '@nestjs/testing';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
-import { resolveDatabaseSsl } from './app.module';
+import { AppController } from './app.controller.js';
+import { AppService } from './app.service.js';
+import { resolveDatabaseSsl } from './app.module.js';
 
 describe('AppController', () => {
   let appController: AppController;
