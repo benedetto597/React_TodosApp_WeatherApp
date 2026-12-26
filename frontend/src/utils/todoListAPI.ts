@@ -3,7 +3,7 @@ import axios from 'axios';
 import { AppThunk, RootState } from '../app/store';
 import { Todo } from '../types/todo';
 
-const API_BASE_URL = (process.env.REACT_APP_API_URL || '/api').replace(
+const API_BASE_URL = (import.meta.env.REACT_APP_API_URL || '/api').replace(
   /\/+$/,
   ''
 );

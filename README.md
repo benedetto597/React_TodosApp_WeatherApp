@@ -2,7 +2,8 @@
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
-![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-1.8-764ABC?logo=redux&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-2-764ABC?logo=redux&logoColor=white)
 ![NestJS](https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
 ![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)
@@ -33,7 +34,7 @@ This repository organizes both client and server in one monorepo deployable as a
 - **Full task CRUD**: Create, list, edit inline, toggle completion status, and delete tasks persisted in PostgreSQL with UUID primary keys and `timestamptz` timestamps.
 - **Strict server-side validation**: Global `ValidationPipe` (`whitelist: true`, `transform: true` without implicit type conversion), separate `CreateTodoDto` / `UpdateTodoDto`, `ParseUUIDPipe` on `DELETE /api/todos/:id`, and `404` responses for unknown IDs.
 - **Public demo safety (`DEMO_MODE=true`)**: Automatically expires tasks older than `DEMO_TTL_HOURS`, re-inserts synthetic English seed tasks when none remain (so edits to samples are reverted), and enforces a `MAX_TODOS` cap by evicting the oldest non-seed rows.
-- **Single-project Vercel deploy**: Static CRA output (`frontend/build`) plus one cached NestJS serverless function (`api/index.js`) routed via `/api/(.*) -> /api/index`.
+- **Single-project Vercel deploy**: Static Vite output (`frontend/build`) plus one cached NestJS serverless function (`api/index.js`) routed via `/api/(.*) -> /api/index`.
 - **Responsive UI**: Works cleanly down to `375px` mobile viewports with a self-contained CSS gradient background, loading/error states, and a visible public demo notice.
 - **Interactive API docs**: Auto-generated OpenAPI documentation served via Swagger UI at `/api/docs` in local development (omitted on Vercel serverless to keep bundles lean and reliable).
 
@@ -104,11 +105,12 @@ Managed by TypeORM migrations in `backend/src/migrations/` (run automatically du
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 18, TypeScript, Redux Toolkit 1.8, React Redux, Axios, CSS Modules, Create React App (`react-scripts` 5) |
+| Frontend | React 18, TypeScript 6.0, Redux Toolkit 2, React Redux 9, Axios, CSS Modules, Vite 8 |
 | Backend | NestJS 12 (ESM), TypeScript 6.0, TypeORM 0.3, `pg`, `@nestjs/config`, `class-validator`, `class-transformer`, `@nestjs/swagger` |
 | Database | PostgreSQL 17 (Docker Compose locally, Neon Postgres in production) |
-| Deployment | Vercel (static CRA build + single Node.js 22 serverless function via `api/index.js`) |
-| Testing | Vitest + SWC (database-free backend unit tests and PostgreSQL e2e tests) |
+| Deployment | Vercel (static Vite build + single Node.js 22 serverless function via `api/index.js`) |
+| Testing | Vitest + Testing Library (frontend screen tests), Vitest + SWC (database-free backend unit tests and PostgreSQL e2e tests) |
+| CI | GitHub Actions (`.github/workflows/ci.yml` — backend and frontend checks on `main` and pull requests) |
 
 ## Getting started
 
@@ -162,23 +164,15 @@ The API listens on `http://localhost:3000/api`, health check at `http://localhos
 
 ### 4. Install and run the frontend
 
-`frontend/package.json` configures `"proxy": "http://localhost:3000"` so `/api/*` requests forward automatically to NestJS during development. Run CRA on port `3001`:
+`frontend/vite.config.ts` serves the app on port `3001` and proxies `/api/*` requests to `http://localhost:3000` during development:
 
 ```bash
 cd frontend
 npm ci
-PORT=3001 npm start
+npm run dev
 ```
 
-On Windows PowerShell:
-
-```powershell
-cd frontend
-npm ci
-$env:PORT=3001; npm start
-```
-
-Open `http://localhost:3001` in your browser.
+(`npm start` is an alias for `vite`.) Open `http://localhost:3001` in your browser.
 
 ### 5. Deploy to Vercel
 
@@ -203,11 +197,18 @@ Open `http://localhost:3001` in your browser.
 | `DEMO_MODE` | `false` | Backend | Enables public demo expiration, empty-table seeding, and row capping when set to `true` |
 | `DEMO_TTL_HOURS` | `24` | Backend | Age threshold (hours) after which tasks are deleted during listing when `DEMO_MODE=true` |
 | `MAX_TODOS` | `50` | Backend | Maximum total rows allowed when `DEMO_MODE=true`; creating beyond this cap evicts oldest non-seed rows |
-| `PORT` | `3000` (backend) | Local dev | HTTP port for NestJS (`3000`) and CRA (`3001` recommended locally) |
-| `REACT_APP_API_URL` | `/api` | Frontend | Optional override for the API base URL at build time |
+| `PORT` | `3000` (backend) | Local dev | HTTP port for NestJS (`3000`); the Vite dev server listens on `3001` via `frontend/vite.config.ts` |
+| `REACT_APP_API_URL` | `/api` | Frontend | Optional override for the API base URL at build time (read via `import.meta.env`; `VITE_`-prefixed variables are also supported) |
 | `POSTGRES_PASSWORD` | *(required for Compose)* | Docker | Required password for the local Postgres 17 container (`POSTGRES_USER`, `POSTGRES_DB`, `POSTGRES_PORT` are optional) |
 
 ## Testing
+
+Frontend screen tests run with Vitest and Testing Library (jsdom):
+
+```bash
+npm test --prefix frontend
+npm run typecheck --prefix frontend
+```
 
 Backend unit tests run without a database:
 
@@ -235,12 +236,17 @@ Typecheck, lint, and build verification:
 npm run typecheck --prefix backend
 npm run lint --prefix backend
 npm run build --prefix backend
-CI=true npm run build --prefix frontend
+npm run build --prefix frontend
 ```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs backend and frontend verification automatically on pushes to `main` and pull requests.
 
 ## Project structure
 
 ```text
+.github/
+  workflows/
+    ci.yml                            # GitHub Actions CI for backend and frontend
 api/
   index.js                            # Vercel CommonJS serverless entry -> dynamic import of backend/dist/serverless.js
 backend/
@@ -271,8 +277,12 @@ backend/
   vitest.e2e.config.ts                # Vitest + SWC config for sequential e2e tests
   eslint.config.mjs                   # ESLint flat config for src and test
 frontend/
+  index.html                          # Vite HTML entry point (links /kit/demo-kit.css)
+  vite.config.ts                      # Vite + Vitest config (port 3001, /api proxy, build output)
   src/
     App.tsx                           # Root component with ErrorBoundary
+    screen.test.tsx                   # Vitest + Testing Library screen tests
+    setupTests.ts                     # jest-dom/vitest matchers and RTL cleanup
     pages/TodoList.tsx                # Public demo notice, loading/error banner, form, and task list
     components/
       Task.tsx                        # Editable task card with inline validation and save/delete actions
@@ -292,7 +302,6 @@ package.json                          # Root metadata pinning Node 22.x (CommonJ
 ## Roadmap
 
 - Add rate limiting (`@nestjs/throttler`) and optional authentication for private workspaces.
-- Add automated frontend component and Redux slice tests alongside a GitHub Actions CI workflow.
 - Implement the originally planned WeatherApp module with an environment-configured weather API key.
 
 ## License
