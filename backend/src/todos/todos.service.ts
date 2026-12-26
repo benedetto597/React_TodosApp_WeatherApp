@@ -91,7 +91,7 @@ export class TodosService {
             }),
         );
         if (seeds.length > 0) {
-          await this.todosRepository.saveMany(seeds);
+          await this.todosRepository.seedIfEmpty(seeds);
         }
       }
     }

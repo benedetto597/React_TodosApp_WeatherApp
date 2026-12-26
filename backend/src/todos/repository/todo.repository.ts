@@ -6,6 +6,10 @@ import { UpdateTodoDto } from '../dto/update-todo.dto.js';
 import { Todo } from '../entities/todo.entity.js';
 import { TodoMapper } from '../mapper/todos.mapper.js';
 
+// Stable two-part 32-bit advisory lock key for demo seed insertion.
+const SEED_LOCK_NAMESPACE = 1953457267;
+const SEED_LOCK_KEY = 2;
+
 @Injectable()
 export class TodosRepository {
   constructor(
@@ -29,8 +33,20 @@ export class TodosRepository {
     return this.todosRepository.save(entity);
   }
 
-  saveMany(todos: Todo[]): Promise<Todo[]> {
-    return this.todosRepository.save(todos);
+  async seedIfEmpty(todos: Todo[]): Promise<void> {
+    if (todos.length === 0) {
+      return;
+    }
+    await this.todosRepository.manager.transaction(async (manager) => {
+      await manager.query('SELECT pg_advisory_xact_lock($1, $2)', [
+        SEED_LOCK_NAMESPACE,
+        SEED_LOCK_KEY,
+      ]);
+
+      if ((await manager.countBy(Todo, { isSeed: true })) === 0) {
+        await manager.save(Todo, todos);
+      }
+    });
   }
 
   async updateTodo(todoDTO: UpdateTodoDto): Promise<Todo | undefined> {

@@ -36,7 +36,7 @@ describe('TodosService', () => {
       getAllTodos: vi.fn(),
       count: vi.fn(),
       newTodo: vi.fn(),
-      saveMany: vi.fn(),
+      seedIfEmpty: vi.fn(),
       updateTodo: vi.fn(),
       deleteById: vi.fn(),
       deleteExpired: vi.fn(),
@@ -62,7 +62,7 @@ describe('TodosService', () => {
     const result = await service.getAllTodos();
 
     expect(repository.deleteExpired).not.toHaveBeenCalled();
-    expect(repository.saveMany).not.toHaveBeenCalled();
+    expect(repository.seedIfEmpty).not.toHaveBeenCalled();
     expect(result).toHaveLength(1);
     expect(result[0]).toEqual({
       id: todo.id,
@@ -82,7 +82,7 @@ describe('TodosService', () => {
     configValues.DEMO_TTL_HOURS = '12';
     repository.deleteExpired.mockResolvedValue({ raw: [], affected: 0 });
     repository.countSeed.mockResolvedValue(0);
-    repository.saveMany.mockImplementation(async (todos) => todos);
+    repository.seedIfEmpty.mockResolvedValue(undefined);
     repository.getAllTodos.mockResolvedValue(
       DEMO_SEED_TODOS.map((seed, index) =>
         makeTodo({
@@ -98,8 +98,8 @@ describe('TodosService', () => {
     const result = await service.getAllTodos();
 
     expect(repository.deleteExpired).toHaveBeenCalledTimes(1);
-    expect(repository.saveMany).toHaveBeenCalledTimes(1);
-    const inserted = repository.saveMany.mock.calls[0][0];
+    expect(repository.seedIfEmpty).toHaveBeenCalledTimes(1);
+    const inserted = repository.seedIfEmpty.mock.calls[0][0];
     expect(inserted.length).toBeGreaterThanOrEqual(4);
     expect(inserted.length).toBeLessThanOrEqual(6);
     expect(inserted.every((t) => t.isSeed === true)).toBe(true);
@@ -114,7 +114,7 @@ describe('TodosService', () => {
 
     await service.getAllTodos();
 
-    expect(repository.saveMany).not.toHaveBeenCalled();
+    expect(repository.seedIfEmpty).not.toHaveBeenCalled();
   });
 
   it('evicts oldest non-seed rows when creating beyond MAX_TODOS in DEMO_MODE', async () => {
