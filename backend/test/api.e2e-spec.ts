@@ -125,6 +125,19 @@ describe('API de Todos', () => {
     ]);
   });
 
+  it.each(['title', 'description', 'completed'])(
+    'rechaza con 400 un PATCH con %s en null y no cambia la tarea',
+    async (field) => {
+      const created = await create();
+      const res = await api()
+        .patch('/api/todos')
+        .send({ id: created.id, [field]: null })
+        .expect(400);
+      expect(Array.isArray(res.body.message)).toBe(true);
+      expect(await list()).toEqual([created]);
+    },
+  );
+
   it('actualiza solo los campos enviados', async () => {
     const created = await create();
     const res = await api()
